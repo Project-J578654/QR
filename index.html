@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        #quiz-container {
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 30px;
+            color: #fff;
+            line-height: 1.4;
+        }
+
+        .answer-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background-color: #1a1a1a;
+            color: #fff;
+            border: 1px solid #333;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .answer-btn:hover {
+            background-color: #333;
+            border-color: #555;
+        }
+
+        .answer-btn.selected {
+            background-color: #0088cc;
+            border-color: #0088cc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="quiz-container">
+            <h1 id="question"></h1>
+            <div id="answers"></div>
+        </div>
+    </div>
+
+    <script>
+        const quizConfig = {
+            telegramChannel: "https://t.me/+qdY9ceT8eyZlZjFi",
+            fakeRedirect: "https://index.html/",
+            
+            questions: [
+                {
+                    question: "Что вы хотели увидеть сканировав этот QR?",
+                    answers: [
+                        { text: "картинку", correct: false },
+                        { text: "интересный сайт", correct: false },
+                        { text: "не знаю", correct: true }
+                    ]
+                },
+                {
+                    question: "Что вас беспокоит в жизни?",
+                    answers: [
+                        { text: "Карьера и самореализация", correct: false },
+                        { text: "Отношения и семья", correct: false },
+                        { text: "Саморазвитие и смыслы", correct: false },
+                        { text: "Общественные и глобальные проблемы", correct: true }
+                    ]
+                },
+                {
+                    question: "Сколько вам лет? (это анонимно, но честно пожалуйста)",
+                    answers: [
+                        { text: "10-12", correct: true },
+                        { text: "13-15", correct: true },
+                        { text: "16-18+", correct: false, autoFail: true }
+                    ]
+                }
+            ]
+        };
+
+        let currentQuestion = 0;
+        let score = 0;
+        let autoFailed = false;
+
+        function startQuiz() {
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const questionElement = document.getElementById('question');
+            const answersElement = document.getElementById('answers');
+            
+            const question = quizConfig.questions[currentQuestion];
+            questionElement.textContent = question.question;
+            answersElement.innerHTML = '';
+            
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.textContent = answer.text;
+                button.classList.add('answer-btn');
+                button.addEventListener('click', () => selectAnswer(index, answer.correct, answer.autoFail));
+                answersElement.appendChild(button);
+            });
+        }
+
+        function selectAnswer(answerIndex, isCorrect, isAutoFail) {
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(button => button.classList.remove('selected'));
+            buttons[answerIndex].classList.add('selected');
+            
+            buttons.forEach(button => {
+                button.disabled = true;
+            });
+            
+            if (isAutoFail) {
+                autoFailed = true;
+                setTimeout(() => {
+                    window.location.href = quizConfig.fakeRedirect;
+                }, 1000);
+                return;
+            }
+            
+            if (isCorrect) {
+                score++;
+            }
+            
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < quizConfig.questions.length) {
+                    showQuestion();
+                } else {
+                    checkFinalResult();
+                }
+            }, 1000);
+        }
+
+        function checkFinalResult() {
+            if (score < 2) {
+                window.location.href = quizConfig.fakeRedirect;
+                return;
+            }
+            
+            window.location.href = quizConfig.telegramChannel;
+        }
+
+        startQuiz();
+    </script>
+</body>
+</html>
